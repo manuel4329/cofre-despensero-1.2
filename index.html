@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>El Cofre del Despensero</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2a1c10">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=MedievalSharp&display=swap">
+<style>
+:root{
+  --bg:#d9c7a0; --panel:#e8d8b4; --slot:#cdb88a; --slot2:#bfa874; --ink:#2b1a0e; --muted:#6b5237;
+  --edge:#5a3a1a; --gold:#8a5a00; --red:#8b1e1e; --green:#3d5a24;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bg:#1a120a;--panel:#2a1c10;--slot:#3a2915;--slot2:#4a361c;--ink:#f0e0bc;--muted:#b89c6c;--edge:#8a6a36;--gold:#e8b84a;--red:#d65a5a;--green:#8fbf5a}
+}
+:root[data-theme="dark"]{--bg:#1a120a;--panel:#2a1c10;--slot:#3a2915;--slot2:#4a361c;--ink:#f0e0bc;--muted:#b89c6c;--edge:#8a6a36;--gold:#e8b84a;--red:#d65a5a;--green:#8fbf5a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Cinzel",Georgia,"Times New Roman",serif;line-height:1.5;min-height:100vh}
+main{max-width:560px;margin:0 auto;padding:16px 14px 40px}
+h1{font-family:"MedievalSharp",Georgia,serif;font-weight:400;font-size:2rem;margin:4px 0 2px;text-align:center;color:var(--gold)}
+.sub{text-align:center;color:var(--muted);margin:0 0 14px;font-size:.85rem}
+.tabs{display:flex;gap:6px}
+.tab{flex:1;font:inherit;font-weight:700;font-size:.85rem;padding:10px 4px;background:var(--slot);color:var(--ink);border:2px solid var(--edge);border-bottom:none;border-radius:8px 8px 0 0;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--panel);color:var(--gold)}
+.tab small{display:block;font-weight:500;color:var(--muted)}
+.board{background:var(--panel);border:3px double var(--edge);border-radius:0 0 10px 10px;padding:12px;box-shadow:inset 0 0 30px rgba(0,0,0,.18)}
+.bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:.85rem;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@media(min-width:480px){.grid{grid-template-columns:repeat(5,1fr)}}
+.slot{aspect-ratio:1;position:relative;background:var(--slot);border:2px solid var(--edge);border-radius:6px;box-shadow:inset 0 2px 6px rgba(0,0,0,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px;font:inherit;color:var(--ink);cursor:pointer;overflow:hidden}
+.slot:hover,.slot:focus-visible{border-color:var(--gold);outline:2px solid var(--gold);outline-offset:1px}
+.slot .ic{font-size:1.7rem;line-height:1}
+.slot .nm{font-size:.58rem;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:3px}
+.slot .q{position:absolute;right:3px;bottom:2px;font-size:.62rem;font-weight:700;background:var(--panel);color:var(--gold);border:1px solid var(--edge);border-radius:4px;padding:0 4px}
+.slot.empty{background:var(--slot2);opacity:.55;box-shadow:inset 0 2px 6px rgba(0,0,0,.25)}
+.btn{font:inherit;font-weight:700;font-size:.9rem;padding:9px 14px;border:2px solid var(--edge);border-radius:6px;background:var(--gold);color:var(--bg);cursor:pointer}
+.btn.alt{background:var(--slot);color:var(--ink)}
+.btn.bad{background:var(--red);color:#fff}
+.btn:focus-visible,.tab:focus-visible,.ico:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.hint{text-align:center;color:var(--muted);font-size:.8rem;margin-top:10px}
+dialog{border:3px double var(--edge);border-radius:10px;background:var(--panel);color:var(--ink);font-family:inherit;width:min(92vw,400px);padding:16px}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog h2{font-family:"MedievalSharp",Georgia,serif;font-weight:400;margin:0 0 10px;color:var(--gold);font-size:1.4rem}
+label{display:block;font-size:.8rem;margin:10px 0 3px;color:var(--muted)}
+input,select{width:100%;font:inherit;padding:8px;background:var(--slot);color:var(--ink);border:2px solid var(--edge);border-radius:6px}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.qty{display:flex;gap:6px}.qty input{text-align:center}.qty button{width:44px;flex:none}
+.icons{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
+.ico{font-size:1.2rem;padding:4px 0;background:var(--slot);border:2px solid transparent;border-radius:6px;cursor:pointer}
+.ico[aria-pressed="true"]{border-color:var(--gold);background:var(--slot2)}
+.acts{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}.acts .btn{flex:1}
+.top{display:flex;justify-content:flex-end}
+.theme{font:inherit;font-size:.75rem;background:none;border:none;color:var(--muted);cursor:pointer}
+.rec{margin-top:20px;background:var(--panel);border:3px double var(--edge);border-radius:10px;padding:14px;box-shadow:inset 0 0 30px rgba(0,0,0,.18)}
+.rec h2{font-family:"MedievalSharp",Georgia,serif;font-weight:400;font-size:1.5rem;margin:0 0 4px;color:var(--gold);text-align:center}
+.rec>p{text-align:center;color:var(--muted);font-size:.8rem;margin:0 0 12px}
+.rec .btn{display:block;margin:0 auto}
+.btn:disabled{opacity:.5;cursor:wait}
+#rmsg{text-align:center;color:var(--muted);font-size:.85rem;margin:10px 0 0}
+.rcp{margin-top:14px;padding:12px 14px;background:var(--slot);border:2px solid var(--edge);border-radius:8px}
+.rcp h3{font-family:"MedievalSharp",Georgia,serif;font-weight:400;font-size:1.2rem;margin:0 0 6px;color:var(--gold)}
+.rcp h4{margin:10px 0 4px;font-size:.9rem}
+.rcp ul,.rcp ol{margin:0;padding-left:20px;font-size:.85rem}
+.rcp li{margin-bottom:4px}
+.slot .ex{position:absolute;left:3px;top:2px;font-size:.55rem;font-weight:700;padding:0 3px;border-radius:4px;background:var(--panel);border:1px solid var(--edge)}
+.slot.pronto{border-color:var(--gold);box-shadow:inset 0 2px 6px rgba(0,0,0,.35),0 0 8px var(--gold)}
+.slot.vencido{border-color:var(--red);box-shadow:inset 0 2px 6px rgba(0,0,0,.35),0 0 8px var(--red)}
+.slot.pronto .ex{color:var(--gold)}.slot.vencido .ex{color:var(--red)}
+.rcp .btn{margin-top:12px}
+.top{gap:12px}
+#tb{line-height:1.6}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><button class="theme" id="help">❓ Tutorial</button><button class="theme" id="theme">☀️/🌙 Cambiar tema</button></div>
+  <h1>El Cofre del Despensero</h1>
+  <p class="sub">Inventario de provisiones del reino</p>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <section class="board">
+    <div class="bar"><span id="count"></span><button class="btn" id="add">+ Añadir objeto</button></div>
+    <div class="grid" id="grid"></div>
+    <p class="hint">Toca un objeto para cambiar su cantidad o usarlo. Toca un hueco vacío para añadir uno.</p>
+  </section>
+  <section class="rec">
+    <h2>El Cocinero Real</h2>
+    <p>Pide recetas a Claude con lo que hay en tu cofre</p>
+    <button class="btn" id="rbtn">Pedir recetas en Claude</button>
+    <button class="btn alt" id="use" style="margin-top:10px">Descontar lo que usé</button>
+    <div id="rmsg" role="status"></div>
+  </section>
+  <section class="rec">
+    <h2>Copia de seguridad</h2>
+    <p>Guarda tu inventario en un archivo o recupéralo</p>
+    <div class="row"><button class="btn alt" id="bk-exp">Exportar</button><button class="btn alt" id="bk-imp">Importar</button></div>
+    <input type="file" id="imp" accept="application/json,.json" hidden>
+  </section>
+  <dialog id="udlg">
+    <h2>Lo que usé</h2>
+    <div id="ulist"></div>
+    <div class="acts"><button class="btn" id="uok" type="button">Descontar</button><button class="btn alt" id="ucancel" type="button">Cerrar</button></div>
+  </dialog>
+</main>
+
+<dialog id="tdlg">
+  <p id="tc" style="margin:0;color:var(--muted);font-size:.8rem"></p>
+  <h2 id="tt"></h2>
+  <p id="tb" style="font-size:.95rem;margin:0"></p>
+  <div class="acts"><button class="btn alt" id="tprev" type="button">Anterior</button><button class="btn" id="tnext" type="button">Siguiente</button></div>
+  <button class="theme" id="tclose" type="button" style="display:block;margin:10px auto 0">Saltar tutorial</button>
+</dialog>
+<dialog id="dlg">
+  <h2 id="dt">Nuevo objeto</h2>
+  <label for="name">Nombre</label>
+  <input id="name" maxlength="30" placeholder="Harina, queso, carne…">
+  <label for="qty">Cantidad</label>
+  <div class="qty"><button class="btn alt" id="minus" type="button" aria-label="Restar">−</button><input id="qty" type="number" min="0" step="any" inputmode="decimal"><button class="btn alt" id="plus" type="button" aria-label="Sumar">+</button></div>
+  <div class="row">
+    <div><label for="unit">Unidad</label><select id="unit"><option>u</option><option>kg</option><option>g</option><option>L</option><option>ml</option><option>paq</option></select></div>
+    <div><label for="zone">Lugar</label><select id="zone"></select></div>
+  </div>
+  <label for="exp">Vence (opcional)</label>
+  <input id="exp" type="date">
+  <label>Ícono</label>
+  <div class="icons" id="icons"></div>
+  <div class="acts">
+    <button class="btn" id="save" type="button">Guardar</button>
+    <button class="btn bad" id="del" type="button">Se acabó</button>
+    <button class="btn alt" id="cancel" type="button">Cerrar</button>
+  </div>
+</dialog>
+
+<script>
+const ZONES={alacena:{n:"Alacena",i:"🏺"},heladera:{n:"Heladera",i:"❄️"},congelador:{n:"Congelador",i:"🧊"}};
+const ICONS=["🌾","🍞","🧀","🥚","🥛","🍎","🥕","🥩","🍗","🐟","🍯","🧂","🍷","🥫","🍚","🧈"];
+const KEY="cofre-despensero";
+let items=[],zone="alacena",editing=null,icon=ICONS[0];
+const $=id=>document.getElementById(id);
+try{items=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}
+if(!Array.isArray(items)){items=[
+ {id:1,name:"Harina",qty:1,unit:"kg",zone:"alacena",icon:"🌾"},
+ {id:2,name:"Miel",qty:500,unit:"g",zone:"alacena",icon:"🍯"},
+ {id:3,name:"Queso",qty:300,unit:"g",zone:"heladera",icon:"🧀"},
+ {id:4,name:"Huevos",qty:12,unit:"u",zone:"heladera",icon:"🥚"},
+ {id:5,name:"Carne",qty:2,unit:"kg",zone:"congelador",icon:"🥩"}]}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){}};
+const fmt=n=>String(Math.round(n*100)/100).replace(".",",");
+const step=u=>({g:100,ml:100,kg:.5,L:.5})[u]||1;
+
+function days(i){if(!i.exp)return null;const d=new Date(i.exp+"T00:00:00"),t=new Date();t.setHours(0,0,0,0);return Math.round((d-t)/864e5)}
+const cls=i=>{const d=days(i);return d===null?"":d<0?"vencido":d<=3?"pronto":""};
+const badge=i=>{const d=days(i);if(d===null||d>3)return"";return `<span class="ex">${d<0?"Vencido":d===0?"Hoy":d+"d"}</span>`};
+function render(){
+  $("tabs").innerHTML=Object.entries(ZONES).map(([k,z])=>{
+    const c=items.filter(i=>i.zone===k).length;
+    return `<button class="tab" role="tab" aria-selected="${k===zone}" data-z="${k}">${z.i} ${z.n}<small>${c} objetos</small></button>`}).join("");
+  const list=items.filter(i=>i.zone===zone);
+  $("count").textContent=`${ZONES[zone].n}: ${list.length} objetos`;
+  const total=Math.max(20,Math.ceil((list.length+1)/5)*5);
+  let h=list.map(i=>`<button class="slot ${cls(i)}" data-id="${i.id}" aria-label="${esc(i.name)}, ${fmt(i.qty)} ${i.unit}"><span class="ic">${i.icon}</span>${badge(i)}<span class="nm">${esc(i.name)}</span><span class="q">${fmt(i.qty)} ${i.unit}</span></button>`).join("");
+  for(let k=list.length;k<total;k++)h+=`<button class="slot empty" data-new="1" aria-label="Hueco vacío, añadir objeto"></button>`;
+  $("grid").innerHTML=h;
+}
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+
+function drawIcons(){
+  $("icons").innerHTML=ICONS.map(i=>`<button type="button" class="ico" aria-pressed="${i===icon}" data-i="${i}">${i}</button>`).join("");
+}
+function open(item){
+  editing=item||null;
+  $("dt").textContent=item?"Tu objeto":"Nuevo objeto";
+  $("zone").innerHTML=Object.entries(ZONES).map(([k,z])=>`<option value="${k}">${z.n}</option>`).join("");
+  $("name").value=item?item.name:"";
+  $("qty").value=item?item.qty:1;
+  $("unit").value=item?item.unit:"u";
+  $("zone").value=item?item.zone:zone;
+  $("exp").value=item?(item.exp||""):"";
+  icon=item?item.icon:ICONS[0];
+  $("del").style.display=item?"":"none";
+  drawIcons();$("dlg").showModal();
+  if(!item)$("name").focus();
+}
+$("tabs").onclick=e=>{const b=e.target.closest(".tab");if(b){zone=b.dataset.z;render()}};
+$("grid").onclick=e=>{const b=e.target.closest(".slot");if(!b)return;
+  open(b.dataset.id?items.find(i=>i.id==b.dataset.id):null)};
+$("add").onclick=()=>open(null);
+$("icons").onclick=e=>{const b=e.target.closest(".ico");if(b){icon=b.dataset.i;drawIcons()}};
+$("minus").onclick=()=>{$("qty").value=Math.max(0,Math.round((+$("qty").value-step($("unit").value))*100)/100)};
+$("plus").onclick=()=>{$("qty").value=Math.round((+$("qty").value+step($("unit").value))*100)/100};
+$("cancel").onclick=()=>$("dlg").close();
+$("del").onclick=()=>{items=items.filter(i=>i!==editing);save();$("dlg").close();render()};
+$("save").onclick=()=>{
+  const name=$("name").value.trim();
+  if(!name){$("name").focus();return}
+  const q=Math.max(0,parseFloat($("qty").value)||0);
+  const data={name,qty:q,unit:$("unit").value,zone:$("zone").value,icon,exp:$("exp").value};
+  if(editing)Object.assign(editing,data);else items.push({id:Date.now(),...data});
+  zone=data.zone;save();$("dlg").close();render();
+};
+$("theme").onclick=()=>{
+  const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==="dark":matchMedia("(prefers-color-scheme: dark)").matches;
+  r.dataset.theme=dark?"light":"dark";
+};
+function el(t,txt,c){const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(c)e.className=c;return e}
+const usable=()=>items.filter(i=>i.qty>0&&!(days(i)<0));
+function buildPrompt(){
+  const list=usable().map(i=>`- ${i.name}: ${fmt(i.qty)} ${i.unit} (${ZONES[i.zone].n})${days(i)!==null?`, vence en ${days(i)} días`:""}`).join("\n");
+  return `Tengo estos ingredientes en casa:\n${list}\n\nSugiéreme 3 recetas coherentes y realmente cocinables con ellos: una sencilla y dos algo más elaboradas. Prioriza lo que vence antes. Usa principalmente estos ingredientes, sin superar las cantidades; solo puedes asumir sal, pimienta, agua y aceite. Para cada receta usa exactamente este formato: NOMBRE (para N porciones), luego Ingredientes con cantidad, luego Preparación paso a paso.`;
+}
+$("rbtn").onclick=async()=>{
+  if(!usable().length){$("rmsg").textContent="El cofre está vacío. Añade ingredientes para recibir recetas.";return}
+  const t=buildPrompt();
+  window.open("https://claude.ai/new?q="+encodeURIComponent(t),"_blank");
+  let ok=false;
+  try{await navigator.clipboard.writeText(t);ok=true}catch(e){}
+  $("rmsg").textContent=ok?"Abrí Claude y copié tu inventario. Si el mensaje no aparece solo, pégalo en un chat nuevo.":"Abrí Claude con tu inventario. Si el mensaje no aparece solo, vuelve a intentarlo.";
+};
+$("use").onclick=()=>{
+  const inv=items.filter(i=>i.qty>0);
+  if(!inv.length){$("rmsg").textContent="No hay nada para descontar.";return}
+  const box=$("ulist");box.replaceChildren();
+  inv.forEach(i=>{
+    const inp=el("input");inp.type="number";inp.min="0";inp.step="any";inp.inputMode="decimal";inp.placeholder="0";
+    inp.dataset.id=i.id;inp.setAttribute("aria-label","Usé de "+i.name+" en "+i.unit);
+    box.append(el("label",`${i.icon} ${i.name} (hay ${fmt(i.qty)} ${i.unit})`),inp);
+  });
+  $("udlg").showModal();
+};
+$("uok").onclick=()=>{
+  const done=[];
+  $("ulist").querySelectorAll("input").forEach(inp=>{
+    const n=parseFloat(inp.value);if(!(n>0))return;
+    const it=items.find(i=>String(i.id)===inp.dataset.id);if(!it)return;
+    it.qty=Math.max(0,Math.round((it.qty-n)*1000)/1000);done.push(it.name);
+  });
+  save();render();$("udlg").close();
+  $("rmsg").textContent=done.length?`Descontado del cofre: ${done.join(", ")}.`:"";
+};
+$("ucancel").onclick=()=>$("udlg").close();
+$("bk-exp").onclick=()=>{
+  const blob=new Blob([JSON.stringify({app:"cofre-despensero",items},null,1)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download="cofre-despensero-"+new Date().toISOString().slice(0,10)+".json";
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+$("bk-imp").onclick=()=>$("imp").click();
+$("imp").onchange=async e=>{
+  const f=e.target.files[0];e.target.value="";if(!f)return;
+  try{
+    const d=JSON.parse(await f.text());const arr=Array.isArray(d)?d:d.items;
+    if(!Array.isArray(arr)||!arr.every(i=>i&&typeof i.name==="string"&&ZONES[i.zone]))throw 0;
+    if(!confirm("Esto reemplaza tu inventario actual por el del archivo. ¿Continuar?"))return;
+    const U=["u","kg","g","L","ml","paq"];
+    items=arr.map((i,k)=>({id:Date.now()+k,name:i.name.slice(0,30),qty:Math.max(0,+i.qty||0),unit:U.includes(i.unit)?i.unit:"u",zone:i.zone,icon:ICONS.includes(i.icon)?i.icon:ICONS[0],exp:/^\d{4}-\d{2}-\d{2}$/.test(i.exp||"")?i.exp:""}));
+    save();render();
+  }catch(err){alert("No pude leer ese archivo. Elige una copia exportada desde esta app.")}
+};
+if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+const TUT=[
+ ["Bienvenido al Cofre","Aquí guardas las provisiones de tu cocina, como el inventario de un juego de rol. Este tutorial explica qué hace cada cosa y no se abrirá solo otra vez. Si quieres verlo de nuevo, toca «Tutorial» arriba."],
+ ["Las tres zonas","Las pestañas de arriba separan tus productos: Alacena (secos y conservas), Heladera (refrigerados) y Congelador (congelados). Cada una muestra cuántos objetos tiene."],
+ ["Los casilleros","Cada casillero es un producto, con su ícono, su nombre y su cantidad (por ejemplo «1 kg»). Los huecos oscuros están libres: toca uno para añadir un producto nuevo en esa zona."],
+ ["Añadir objeto","El botón «+ Añadir objeto» abre una ficha donde eliges nombre, cantidad, unidad (u, kg, g, L, ml o paq), lugar, fecha de vencimiento (opcional) e ícono. Toca «Guardar» para dejarlo en el cofre."],
+ ["Cambiar cantidades y quitar","Toca un producto para abrir su ficha. Con − y + cambias la cantidad (o la escribes), y «Guardar» confirma. «Se acabó» lo elimina del inventario y «Cerrar» sale sin cambios."],
+ ["Vencimientos","Si un producto vence en 3 días o menos, su casillero se marca con borde dorado y una etiqueta («2d», «Hoy»). Si ya venció, el borde es rojo y dice «Vencido»."],
+ ["El Cocinero Real","«Pedir recetas en Claude» abre Claude con un mensaje que ya incluye tu inventario y los vencimientos, y te propone 3 recetas con lo que tienes. Si el mensaje no aparece solo, pégalo en un chat nuevo: la app también lo copia."],
+ ["Descontar lo que usé","Después de cocinar, toca «Descontar lo que usé», anota cuánto gastaste de cada producto y confirma. Si algo llega a 0, queda en su casillero con cantidad 0 para recordarte reponerlo."],
+ ["Detalles finales","«Cambiar tema» alterna entre pergamino claro y modo oscuro. En «Copia de seguridad» puedes exportar tu inventario a un archivo e importarlo si cambias de celular. Tus datos se guardan solo en este dispositivo. ¡Listo, buen provecho!"]
+];
+let tp=0;
+function tshow(){
+  $("tc").textContent=`Paso ${tp+1} de ${TUT.length}`;
+  $("tt").textContent=TUT[tp][0];$("tb").textContent=TUT[tp][1];
+  $("tprev").style.visibility=tp?"visible":"hidden";
+  $("tnext").textContent=tp===TUT.length-1?"¡A cocinar!":"Siguiente";
+}
+function topen(){tp=0;tshow();$("tdlg").showModal()}
+$("tprev").onclick=()=>{if(tp>0){tp--;tshow()}};
+$("tnext").onclick=()=>{if(tp<TUT.length-1){tp++;tshow()}else $("tdlg").close()};
+$("tclose").onclick=()=>$("tdlg").close();
+$("help").onclick=topen;
+try{if(!localStorage.getItem("cofre-tutorial-visto")){localStorage.setItem("cofre-tutorial-visto","1");topen()}}catch(e){}
+render();
+</script>
+</body>
+</html>
